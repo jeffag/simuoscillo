@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Oscilloscope</title>
+    <meta name="description" content="GBF et oscilloscope virtuels pour s'entraîner aux mesures de tension, période et fréquence (Bac Pro CIEL)." />
+    <meta name="theme-color" content="#1f6b3a" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <header class="entete">
+      <h1>Oscilloscope</h1>
+      <p>Générateur de fonction (GBF) et oscilloscope</p>
+      <button type="button" id="btnInstaller" class="btn-installer" hidden>Installer l'application</button>
+    </header>
+
+    <main>
+      <!-- ================= Applet ================= -->
+      <section class="applet" aria-label="GBF et oscilloscope">
+        <div class="oscillo">
+          <div class="ecran-cadre" id="ecranCadre">
+            <canvas id="ecran" role="img" aria-label="Écran de l'oscilloscope, 10 divisions sur 8"></canvas>
+          </div>
+
+          <div class="commandes">
+            <div class="col-gauche">
+              <button type="button" id="raz" class="btn">RAZ</button>
+              <label class="curseur-v rose">
+                <input type="range" id="intensite" min="2" max="13" step="1" aria-label="Intensité de la trace" />
+                <span>Intensité</span>
+              </label>
+            </div>
+            <div class="bouton-rotatif">
+              <div class="titre-rotatif" id="titreSH">SH</div>
+              <div id="dialSH"></div>
+            </div>
+            <div class="bouton-rotatif">
+              <div class="titre-rotatif" id="titreSV">SV</div>
+              <div id="dialSV"></div>
+            </div>
+            <div class="col-droite">
+              <label class="curseur-v brun">
+                <input type="range" id="ypos" min="-5" max="5" step="0.1" aria-label="Position verticale Ypos (DIV)" />
+                <span><i>Y</i><sub>POS</sub></span>
+              </label>
+              <output id="yposVal" class="petit"></output>
+              <label class="case"><input type="checkbox" id="gnd" /> GND</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="bas">
+          <!-- GBF -->
+          <div class="gbf" id="gbf">
+            <div class="gbf-frequence">
+              <div class="graduations"><span>1</span><span>10</span><span>100</span><span>1k</span><span>10k</span><span>100k</span><span>1M</span></div>
+              <input type="range" id="decade" min="0" max="6" step="1" aria-label="Gamme de fréquence" />
+              <div class="f-texte" id="fTexte"></div>
+              <input type="range" id="mantisse" min="1" max="9.95" step="0.05" aria-label="Réglage fin de la fréquence" />
+            </div>
+            <label class="curseur-v bleu">
+              <input type="range" id="umax" min="0" max="10" step="0.1" aria-label="Amplitude umax (V)" />
+              <span id="umaxTexte"></span>
+            </label>
+            <div class="gbf-forme">
+              <span id="formeTexte" class="forme-texte"></span>
+              <input type="range" id="forme" min="0" max="2" step="1" aria-label="Forme du signal" />
+            </div>
+            <span class="gbf-nom">GBF</span>
+            <div class="gbf-masque" id="gbfMasque" hidden>
+              <b>GBF masqué</b>
+              <span>Mesurez le signal sur l'écran&nbsp;!</span>
+            </div>
+          </div>
+
+          <!-- Cases à cocher -->
+          <div class="options">
+            <label class="case"><input type="checkbox" id="lycee" /> options avancées (lycée)</label>
+            <label class="case"><input type="checkbox" id="curT" /> curseurs Δt</label>
+            <label class="case"><input type="checkbox" id="curU" /> curseurs ΔU</label>
+          </div>
+
+          <!-- Multimètre -->
+          <div class="multimetre">
+            <span>Valeur efficace</span>
+            <output id="ueff">—</output>
+          </div>
+        </div>
+
+        <!-- Lectures des curseurs -->
+        <div class="lectures" id="lectures" hidden>
+          <p id="lectureT" hidden></p>
+          <p id="lectureU" hidden></p>
+        </div>
+
+        <!-- Options avancées (case « pour le lycée » de l'applet d'origine) -->
+        <div class="avance" id="avance" hidden>
+          <fieldset>
+            <legend>Déclenchement</legend>
+            <label class="case"><input type="checkbox" id="auto" /> Auto</label>
+            <label class="case"><input type="checkbox" id="montant" /> front montant</label>
+            <label class="reglage">Niveau <input type="range" id="niveau" min="-4" max="4" step="0.1" /> <output id="niveauVal"></output></label>
+          </fieldset>
+          <fieldset>
+            <legend>Entrée de l'oscilloscope</legend>
+            <label class="case"><input type="checkbox" id="ac" /> couplage AC (supprime la composante continue)</label>
+          </fieldset>
+          <fieldset class="avance-gbf">
+            <legend>GBF</legend>
+            <label class="reglage">Décalage <i>U</i><sub>0</sub> <input type="range" id="u0" min="-5" max="5" step="0.1" /> <output id="u0Val"></output></label>
+            <label class="reglage">Rapport cyclique α <input type="range" id="alpha" min="0.05" max="0.95" step="0.05" /> <output id="alphaVal"></output></label>
+          </fieldset>
+        </div>
+      </section>
+
+      <!-- ================= Entraînement ================= -->
+      <section class="entrainement" aria-labelledby="titreEntr">
+        <div class="entr-tete">
+          <h2 id="titreEntr">Entraînement aux mesures</h2>
+          <span class="score" id="score"></span>
+        </div>
+        <p class="consigne" id="consigne">
+          Cliquez sur « Nouveau signal » : le GBF est masqué. Réglez SH et SV pour bien voir le signal, mesurez-le
+          (en divisions ou avec les curseurs), puis saisissez vos résultats.
+        </p>
+        <div class="entr-actions">
+          <button type="button" class="btn vert" id="nouveau">Nouveau signal</button>
+          <label class="case"><input type="checkbox" id="toutesFormes" checked /> carré et triangle aussi</label>
+          <button type="button" class="btn" id="quitter" hidden>Quitter l'exercice</button>
+        </div>
+
+        <form class="questions" id="questions" hidden autocomplete="off">
+          <div class="question" data-q="umax">
+            <label for="rUmax">Amplitude <i>U</i><sub>max</sub></label>
+            <input id="rUmax" inputmode="decimal" /> <span class="unite">V</span>
+            <span class="verdict"></span>
+          </div>
+          <div class="question" data-q="ucc">
+            <label for="rUcc">Tension crête à crête <i>U</i><sub>cc</sub></label>
+            <input id="rUcc" inputmode="decimal" /> <span class="unite">V</span>
+            <span class="verdict"></span>
+          </div>
+          <div class="question" data-q="T">
+            <label for="rT">Période <i>T</i></label>
+            <input id="rT" inputmode="decimal" />
+            <select id="uT" aria-label="Unité de la période">
+              <option value="1e-6">µs</option>
+              <option value="1e-3" selected>ms</option>
+              <option value="1">s</option>
+            </select>
+            <span class="verdict"></span>
+          </div>
+          <div class="question" data-q="f">
+            <label for="rF">Fréquence <i>f</i></label>
+            <input id="rF" inputmode="decimal" />
+            <select id="uF" aria-label="Unité de la fréquence">
+              <option value="1" selected>Hz</option>
+              <option value="1e3">kHz</option>
+              <option value="1e6">MHz</option>
+            </select>
+            <span class="verdict"></span>
+          </div>
+          <div class="question" data-q="ueff">
+            <label for="rUeff">Valeur efficace <i>U</i><sub>eff</sub></label>
+            <input id="rUeff" inputmode="decimal" /> <span class="unite">V</span>
+            <span class="verdict"></span>
+          </div>
+          <div class="entr-actions">
+            <button type="submit" class="btn vert">Vérifier</button>
+            <button type="button" class="btn" id="correction">Voir la correction</button>
+          </div>
+          <div class="bilan" id="bilan" hidden></div>
+          <div class="corrige" id="corrige" hidden></div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="pied">
+      D'après l'applet GeoGebra « Oscilloscope » de Gilles Claudel
+      (<a href="https://www.geogebra.org/m/AXY9QRs5" target="_blank" rel="noopener">geogebra.org/m/AXY9QRs5</a>).
+      Application installable, utilisable hors connexion.
+    </footer>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

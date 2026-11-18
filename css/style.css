@@ -1,0 +1,741 @@
+/* =================================================================
+   Oscilloscope — style inspiré de l'applet GeoGebra de référence :
+   page blanche, écran vert clair, commutateurs couleur pêche, GBF jaune.
+   ================================================================= */
+
+:root {
+  --texte: #1d2a24;
+  --discret: #5d6b64;
+  --bord: #b9c4bd;
+  --cadre: #8b5a3c;
+  --vert: #1f6b3a;
+  --gbf-fond: #fde97a;
+  --gbf-bord: #f0c419;
+  --bleu: #1e3fd8;
+  --rose: #c2185b;
+  --brun: #a0522d;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: var(--texte);
+  font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ---------------------------------------------------------------- en-tête */
+.entete {
+  text-align: center;
+  padding: 18px 16px 8px;
+}
+
+.entete h1 {
+  margin: 0;
+  font-size: clamp(40px, 8vw, 68px);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
+
+.entete p {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+
+.btn-installer {
+  margin-top: 10px;
+  padding: 7px 14px;
+  border: 1px solid var(--vert);
+  border-radius: 8px;
+  background: #e8f4ec;
+  color: var(--vert);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- applet */
+.applet {
+  margin-top: 14px;
+  padding: 22px;
+  border: 1px solid #333;
+  background: #fff;
+}
+
+.oscillo {
+  display: flex;
+  gap: 18px;
+  padding: 12px;
+  border: 1px solid var(--cadre);
+}
+
+.ecran-cadre {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+}
+
+#ecran {
+  display: block;
+  touch-action: none;
+}
+
+.commandes {
+  flex: 0 0 330px;
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  grid-template-areas:
+    'gauche sh'
+    'sv droite';
+  gap: 6px 8px;
+  align-items: center;
+}
+
+.col-gauche {
+  grid-area: gauche;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  align-self: start;
+  justify-self: start;
+}
+
+.commandes > .bouton-rotatif:nth-of-type(2) {
+  grid-area: sh;
+}
+
+.commandes > .bouton-rotatif:nth-of-type(3) {
+  grid-area: sv;
+  grid-column: 1 / 2;
+}
+
+.col-droite {
+  grid-area: droite;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bouton-rotatif {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.titre-rotatif {
+  color: var(--bleu);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid #9aa5a0;
+  border-radius: 4px;
+  background: linear-gradient(#ffffff, #eef0ef);
+  color: var(--texte);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #f3f6f4;
+}
+
+.btn.vert {
+  border-color: var(--vert);
+  background: var(--vert);
+  color: #fff;
+}
+
+.btn.vert:hover {
+  background: #185a30;
+}
+
+/* ---------------------------------------------------------------- commutateurs */
+.dial {
+  width: 160px;
+  height: 160px;
+  display: block;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dial:focus-visible {
+  outline: 2px solid var(--bleu);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.dial-secteur {
+  fill: transparent;
+  stroke: #c9a689;
+  stroke-width: 0.6;
+}
+
+.dial-secteur.actif {
+  fill: rgba(194, 24, 91, 0.18);
+}
+
+.dial-zone {
+  stroke: #b98d6b;
+  stroke-width: 1;
+}
+
+.dial-etiquette {
+  font: 600 10.5px system-ui, sans-serif;
+  fill: #3b2a1f;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.dial-unite {
+  font: 700 11px system-ui, sans-serif;
+  fill: #2a1f18;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+  pointer-events: none;
+}
+
+.dial-fond {
+  fill: #fff;
+}
+
+.dial-anneau {
+  fill: none;
+  stroke: #e0575f;
+  stroke-width: 2.2;
+}
+
+.dial-aiguille {
+  stroke: #c2185b;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.dial-pointe {
+  fill: #3d0a4a;
+}
+
+.dial-axe {
+  fill: #c2185b;
+}
+
+/* ---------------------------------------------------------------- curseurs verticaux */
+.curseur-v {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.curseur-v input[type='range'] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 22px;
+  height: 100px;
+  margin: 0;
+}
+
+.curseur-v.rose {
+  color: var(--rose);
+}
+
+.curseur-v.rose input {
+  accent-color: var(--rose);
+}
+
+.curseur-v.brun {
+  color: var(--brun);
+  font-family: 'Times New Roman', serif;
+  font-size: 16px;
+}
+
+.curseur-v.brun input {
+  accent-color: var(--brun);
+}
+
+.curseur-v.bleu {
+  font-family: 'Times New Roman', serif;
+  font-size: 16px;
+  color: #33426b;
+}
+
+.curseur-v.bleu input {
+  accent-color: #2546a8;
+}
+
+.petit {
+  font-size: 12px;
+  color: var(--discret);
+  min-width: 52px;
+}
+
+.col-droite {
+  flex-wrap: wrap;
+}
+
+.case {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.case input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--vert);
+}
+
+/* ---------------------------------------------------------------- partie basse */
+.bas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) auto minmax(200px, 1fr);
+  gap: 16px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.gbf {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px 20px;
+  border: 2px solid var(--gbf-bord);
+  background: var(--gbf-fond);
+}
+
+.gbf-frequence {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.graduations {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2px;
+  font-family: 'Times New Roman', serif;
+  font-size: 15px;
+  color: #6b1d10;
+}
+
+.gbf input[type='range'] {
+  accent-color: #8b1a1a;
+}
+
+.gbf-frequence input[type='range'] {
+  width: 100%;
+  margin: 0;
+}
+
+.f-texte {
+  font-family: 'Times New Roman', serif;
+  font-size: 17px;
+  font-style: italic;
+  color: #6b1d10;
+  text-align: center;
+}
+
+.f-texte small {
+  font-style: normal;
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  color: #6b4a10;
+}
+
+.gbf-forme {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.forme-texte {
+  color: #1f7a1f;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.gbf-forme input {
+  width: 70px;
+  accent-color: #1f7a1f;
+}
+
+.gbf-nom {
+  position: absolute;
+  left: 16px;
+  bottom: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e08a00;
+}
+
+.gbf.masque > :not(.gbf-masque) {
+  visibility: hidden;
+}
+
+.gbf-masque {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  text-align: center;
+  background: repeating-linear-gradient(-45deg, #fde97a 0 14px, #f7dc5c 14px 28px);
+  color: #5a4300;
+  font-size: 15px;
+}
+
+.gbf-masque[hidden] {
+  display: none;
+}
+
+.options {
+  display: grid;
+  gap: 10px;
+}
+
+.multimetre {
+  display: grid;
+  gap: 6px;
+  padding: 10px 16px 16px;
+  min-height: 92px;
+  border: 1px solid #c8cbc9;
+  background: #ebeceb;
+}
+
+.multimetre span {
+  font-size: 12.5px;
+  color: #8a918d;
+}
+
+.multimetre output {
+  font-family: 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 40px;
+  line-height: 1;
+  text-align: center;
+}
+
+.lectures {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 8px 12px;
+  border: 1px solid var(--bord);
+  background: #f6f8f7;
+}
+
+.lectures p {
+  margin: 0;
+  font-weight: 600;
+}
+
+#lectureT {
+  color: #1e5bd8;
+}
+
+#lectureU {
+  color: #8a2be2;
+}
+
+/* options avancées */
+.avance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.avance fieldset {
+  flex: 1 1 260px;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--bord);
+}
+
+.avance legend {
+  padding: 0 4px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--vert);
+}
+
+.reglage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.reglage input {
+  flex: 1;
+  min-width: 80px;
+  accent-color: var(--vert);
+}
+
+.reglage output {
+  min-width: 56px;
+  font-size: 13px;
+  text-align: right;
+  color: var(--discret);
+}
+
+input:disabled {
+  opacity: 0.45;
+}
+
+/* ---------------------------------------------------------------- entraînement */
+.entrainement {
+  margin-top: 26px;
+  padding: 18px 22px 22px;
+  border: 1px solid #333;
+  background: #fbfdfb;
+}
+
+.entr-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.entrainement h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.score {
+  font-weight: 600;
+  color: var(--vert);
+}
+
+.consigne {
+  margin: 8px 0 12px;
+  color: #34433b;
+}
+
+.entr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.questions {
+  margin-top: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.question {
+  display: grid;
+  grid-template-columns: 240px 120px auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-left: 4px solid transparent;
+  border-radius: 4px;
+}
+
+.question[hidden] {
+  display: none;
+}
+
+.question input,
+.question select {
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid #a9b3ae;
+  border-radius: 4px;
+  font: inherit;
+  background: #fff;
+}
+
+.question input {
+  width: 120px;
+  text-align: right;
+}
+
+.question.juste {
+  border-left-color: #2e9d4f;
+  background: #eaf7ee;
+}
+
+.question.faux {
+  border-left-color: #d0342c;
+  background: #fdeceb;
+}
+
+.verdict {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.question.juste .verdict {
+  color: #217a3c;
+}
+
+.question.faux .verdict {
+  color: #b3261e;
+}
+
+.unite {
+  min-width: 48px;
+}
+
+.bilan {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #fff4e0;
+  font-weight: 600;
+}
+
+.bilan.bravo {
+  background: #e3f5e8;
+  color: #1c6b34;
+}
+
+.corrige {
+  padding: 4px 14px 10px;
+  border: 1px solid var(--bord);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.corrige h3 {
+  margin: 8px 0 6px;
+  font-size: 16px;
+}
+
+.corrige ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.corrige li + li {
+  margin-top: 4px;
+}
+
+.pied {
+  max-width: 1080px;
+  margin: 24px auto;
+  padding: 0 16px;
+  font-size: 12.5px;
+  color: var(--discret);
+  text-align: center;
+}
+
+.pied a {
+  color: var(--vert);
+}
+
+/* ---------------------------------------------------------------- écrans moyens et petits */
+@media (max-width: 900px) {
+  .oscillo {
+    flex-direction: column;
+  }
+
+  .commandes {
+    flex-basis: auto;
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+  }
+
+  .bas {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .gbf {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  main {
+    padding: 0 8px;
+  }
+
+  .applet,
+  .entrainement {
+    padding: 12px;
+  }
+
+  .oscillo {
+    padding: 8px;
+  }
+
+  .commandes {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'gauche droite'
+      'sh sv';
+  }
+
+  .commandes > .bouton-rotatif:nth-of-type(3) {
+    grid-column: auto;
+  }
+
+  .dial {
+    width: 136px;
+    height: 136px;
+  }
+
+  .gbf {
+    grid-template-columns: 1fr auto;
+  }
+
+  .gbf-forme {
+    grid-column: 1 / -1;
+  }
+
+  .bas {
+    grid-template-columns: 1fr;
+  }
+
+  .question {
+    grid-template-columns: 1fr auto auto;
+  }
+
+  .question label {
+    grid-column: 1 / -1;
+  }
+
+  .question .verdict {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "oscilloscope-ciel",
+  "private": true,
+  "version": "1.0.0",
+  "description": "GBF et oscilloscope virtuels (PWA) pour l'entraînement des élèves de Bac Pro CIEL",
+  "type": "module",
+  "scripts": {
+    "start": "node serveur.mjs"
+  }
+}
