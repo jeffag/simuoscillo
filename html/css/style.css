@@ -967,3 +967,7 @@ body {
   .sous-scene { display: none; }
   .sections { padding: 24px 12px 32px; }
 }
+
+/* Logo : « Simu » en blanc, « Oscillo » en vert (vert de l’icône, éclairci pour la barre sombre) */
+.logo b { color: #fff; }
+.logo em { font-style: normal; color: #34c46a; }

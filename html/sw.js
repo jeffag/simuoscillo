@@ -3,7 +3,7 @@
  * Tous les fichiers sont mis en cache à l'installation ; changer VERSION
  * lorsqu'on ajoute ou renomme un fichier.
  */
-const VERSION = 'oscillo-ciel-v3';
+const VERSION = 'oscillo-ciel-v4';
 const FICHIERS = [
   './',
   './index.html',
