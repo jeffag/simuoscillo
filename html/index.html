@@ -3,24 +3,38 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Oscilloscope</title>
+    <title>SimuOscillo</title>
     <meta name="description" content="GBF et oscilloscope virtuels pour s'entraîner aux mesures de tension, période et fréquence (Bac Pro CIEL)." />
-    <meta name="theme-color" content="#1f6b3a" />
+    <meta name="theme-color" content="#0b111c" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="./css/style.css" />
+    <script>
+      // Thème choisi par l'élève (mémorisé), sinon celui de l'appareil ; avant l'affichage pour éviter un flash
+      document.documentElement.dataset.theme =
+        localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair');
+    </script>
   </head>
   <body>
-    <header class="entete">
-      <h1>Oscilloscope</h1>
-      <p>Générateur de fonction (GBF) et oscilloscope</p>
-      <button type="button" id="btnInstaller" class="btn-installer" hidden>Installer l'application</button>
+    <header class="barre" id="barre">
+      <div class="logo"><img src="./icons/icon.svg" alt="" /><div><b>SimuOscillo</b><span>GBF et oscilloscope virtuels · Bac Pro CIEL</span></div></div>
+      <div class="puces" aria-label="Réglages en cours">
+        <span class="puce"><i>SH</i><b id="pSH">—</b></span>
+        <span class="puce"><i>SV</i><b id="pSV">—</b></span>
+        <span class="puce"><i>GBF</i><b id="pGBF">—</b></span>
+        <span class="puce"><i>U<sub>eff</sub></i><b id="pUeff">—</b></span>
+      </div>
+      <nav class="actions">
+        <button type="button" id="btnInstaller" class="bouton-barre" hidden>Installer</button>
+        <button type="button" class="bouton-barre theme" id="theme" title="Basculer entre le mode clair et le mode sombre" aria-label="Mode clair ou sombre"><span class="ic-soleil">☀</span><span class="ic-lune">☾</span></button>
+        <a class="bouton-barre lien" href="#mesures">Entraînement <span aria-hidden="true">↓</span></a>
+        <button type="button" class="bouton-barre plein" id="pleinEcran" title="Afficher l'oscilloscope en plein écran">⛶ Plein écran</button>
+      </nav>
     </header>
 
-    <main>
-      <!-- ================= Applet ================= -->
-      <section class="applet" aria-label="GBF et oscilloscope">
+    <section class="scene" id="scene" aria-label="GBF et oscilloscope">
+      <div class="console applet">
         <div class="oscillo">
           <div class="ecran-cadre" id="ecranCadre">
             <canvas id="ecran" role="img" aria-label="Écran de l'oscilloscope, 10 divisions sur 8"></canvas>
@@ -115,12 +129,22 @@
             <label class="reglage">Rapport cyclique α <input type="range" id="alpha" min="0.05" max="0.95" step="0.05" /> <output id="alphaVal"></output></label>
           </fieldset>
         </div>
-      </section>
+      </div>
+      <div class="sous-scene" id="sousScene">
+        <p class="raccourcis"><kbd>SH</kbd> base de temps <kbd>SV</kbd> sensibilité verticale <kbd>Y<sub>POS</sub></kbd> position <kbd>Δt ΔU</kbd> curseurs déplaçables sur l’écran</p>
+        <a class="defiler" href="#mesures">Entraînement aux mesures <span aria-hidden="true">⌄</span></a>
+      </div>
+    </section>
 
-      <!-- ================= Entraînement ================= -->
-      <section class="entrainement" aria-labelledby="titreEntr">
+    <main class="sections" id="mesures">
+      <div class="titre-section">
+        <h2>Entraînement et méthode</h2>
+        <p>Le GBF est masqué : réglez l’oscilloscope, mesurez le signal, puis vérifiez vos résultats.</p>
+      </div>
+      <div class="grille">
+        <section class="entrainement carte c-entr" aria-labelledby="titreEntr">
         <div class="entr-tete">
-          <h2 id="titreEntr">Entraînement aux mesures</h2>
+          <h2 id="titreEntr"><span class="num">1</span>Entraînement aux mesures</h2>
           <span class="score" id="score"></span>
         </div>
         <p class="consigne" id="consigne">
@@ -177,13 +201,24 @@
           <div class="corrige" id="corrige" hidden></div>
         </form>
       </section>
-    </main>
-
-    <footer class="pied">
+        <section class="carte c-aide">
+          <h2><span class="num">2</span>Mesurer avec l’oscilloscope</h2>
+          <ul>
+            <li><b>Période</b> : <i>T</i> = nombre de DIV d’un motif × SH.</li>
+            <li><b>Fréquence</b> : <i>f</i> = 1 / <i>T</i> (en Hz si <i>T</i> est en s).</li>
+            <li><b>Amplitude</b> : <i>U</i><sub>max</sub> = nombre de DIV entre 0 et le sommet × SV.</li>
+            <li><b>Crête à crête</b> : <i>U</i><sub>cc</sub> = 2 × <i>U</i><sub>max</sub> pour un signal centré.</li>
+            <li><b>Valeur efficace</b> : sinus <i>U</i><sub>max</sub>/√2, carré <i>U</i><sub>max</sub>, triangle <i>U</i><sub>max</sub>/√3.</li>
+            <li><b>Bon réglage</b> : le signal occupe le plus de hauteur possible sans sortir de l’écran, avec un ou deux motifs visibles.</li>
+          </ul>
+        </section>
+      </div>
+      <footer class="pied">
       D'après l'applet GeoGebra « Oscilloscope » de Gilles Claudel
       (<a href="https://www.geogebra.org/m/AXY9QRs5" target="_blank" rel="noopener">geogebra.org/m/AXY9QRs5</a>).
       Application installable, utilisable hors connexion.
     </footer>
+    </main>
 
     <script type="module" src="./js/app.js"></script>
   </body>

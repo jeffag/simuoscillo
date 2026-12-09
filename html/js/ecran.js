@@ -6,16 +6,42 @@
 import { SH_LISTE, SV_LISTE, tensionAffichee, instantDepart } from './signal.js';
 import { clamp, si } from './format.js';
 
-const COUL = {
-  fond: '#e4efe1',
-  grille: '#3c9a3c',
-  axe: '#2d7d2d',
-  trace: 'rgb(220, 20, 60)',
-  curT: '#1e5bd8',
-  curU: '#8a2be2',
-  niveau: '#e07b00',
-  texte: '#123',
+/**
+ * Couleurs de l'écran selon le thème de la page (html[data-theme]) :
+ * clair = écran vert pâle et trace rouge (applet d'origine), sombre = écran à phosphore vert.
+ */
+const THEMES = {
+  clair: {
+    bord: '#ffffff',
+    fond: '#e4efe1',
+    grille: '#3c9a3c',
+    axe: '#2d7d2d',
+    trace: 'rgb(220, 20, 60)',
+    halo: null,
+    curT: '#1e5bd8',
+    curU: '#8a2be2',
+    niveau: '#e07b00',
+    texte: '#123',
+    etiquette: 'rgba(255,255,255,0.9)',
+    contour: '#fff',
+  },
+  sombre: {
+    bord: '#05090d',
+    fond: '#061a10',
+    grille: 'rgba(74, 222, 128, 0.26)',
+    axe: 'rgba(134, 239, 172, 0.75)',
+    trace: '#8dff7a',
+    halo: 'rgba(141, 255, 122, 0.75)',
+    curT: '#38bdf8',
+    curU: '#e879f9',
+    niveau: '#fb923c',
+    texte: '#d1fae5',
+    etiquette: 'rgba(3, 12, 8, 0.88)',
+    contour: '#061a10',
+  },
 };
+let COUL = THEMES.clair;
+const themeCourant = () => (COUL = THEMES[document.documentElement.dataset.theme] || THEMES.clair);
 
 export class Ecran {
   constructor(canvas, etat, onCurseur) {
@@ -53,7 +79,8 @@ export class Ecran {
     const { ctx, g } = this;
     const e = this.etat;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#ffffff';
+    themeCourant();
+    ctx.fillStyle = COUL.bord;
     ctx.fillRect(0, 0, g.W, g.H);
     ctx.fillStyle = COUL.fond;
     ctx.fillRect(this.x(-5), this.y(4), 10 * g.div, 8 * g.div);
@@ -130,6 +157,10 @@ export class Ecran {
       else ctx.lineTo(this.x(xd), Y);
     }
     ctx.strokeStyle = COUL.trace;
+    if (COUL.halo) {
+      ctx.shadowColor = COUL.halo; // lueur du phosphore
+      ctx.shadowBlur = 8 * g.dpr;
+    }
     ctx.lineJoin = 'round';
     ctx.lineWidth = (0.35 * e.intensite + 0.4) * g.dpr; // réglage « Intensité » (2 à 13)
     ctx.globalAlpha = Math.min(1, 0.5 + e.intensite * 0.1);
@@ -180,7 +211,7 @@ export class Ecran {
     const h = 20 * g.dpr;
     const bx = clamp(X - w / 2, this.x(-5) + 2, this.x(5) - w - 2);
     const by = clamp(Y - h / 2, this.y(4) + 2, this.y(-4) - h - 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.fillStyle = COUL.etiquette;
     ctx.strokeStyle = couleur;
     ctx.lineWidth = g.dpr;
     ctx.beginPath();
@@ -200,7 +231,7 @@ export class Ecran {
     ctx.beginPath();
     ctx.arc(X, Y, 6 * g.dpr, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#fff';
+    ctx.strokeStyle = COUL.contour;
     ctx.lineWidth = 2 * g.dpr;
     ctx.stroke();
   }

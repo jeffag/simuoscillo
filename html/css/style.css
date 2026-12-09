@@ -32,43 +32,6 @@ body {
   font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
-main {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 0 16px;
-}
-
-/* ---------------------------------------------------------------- en-tête */
-.entete {
-  text-align: center;
-  padding: 18px 16px 8px;
-}
-
-.entete h1 {
-  margin: 0;
-  font-size: clamp(40px, 8vw, 68px);
-  font-weight: 400;
-  letter-spacing: 0.01em;
-  line-height: 1.1;
-}
-
-.entete p {
-  margin: 6px 0 0;
-  font-size: 15px;
-}
-
-.btn-installer {
-  margin-top: 10px;
-  padding: 7px 14px;
-  border: 1px solid var(--vert);
-  border-radius: 8px;
-  background: #e8f4ec;
-  color: var(--vert);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 /* ---------------------------------------------------------------- applet */
 .applet {
   margin-top: 14px;
@@ -651,19 +614,6 @@ input:disabled {
   margin-top: 4px;
 }
 
-.pied {
-  max-width: 1080px;
-  margin: 24px auto;
-  padding: 0 16px;
-  font-size: 12.5px;
-  color: var(--discret);
-  text-align: center;
-}
-
-.pied a {
-  color: var(--vert);
-}
-
 /* ---------------------------------------------------------------- écrans moyens et petits */
 @media (max-width: 900px) {
   .oscillo {
@@ -738,4 +688,282 @@ input:disabled {
   .question .verdict {
     grid-column: 1 / -1;
   }
+}
+
+/* =================================================================
+   Mise en page (mêmes bases que SimuOTDR) : barre, oscilloscope en
+   pleine page sur une console, entraînement en cartes dessous,
+   et thème clair / sombre (html[data-theme]).
+   ================================================================= */
+
+/* ---------------------------------------------------------------- thèmes */
+:root {
+  --barre-h: 64px;
+  --accent: #22c55e;
+  --accent-texte: #052e16;
+
+  /* clair */
+  --page: #f3f5f9;
+  --scene-fond: radial-gradient(1200px 600px at 50% 35%, rgba(34, 197, 94, 0.12), transparent 70%),
+    linear-gradient(180deg, #eef2f6, #dfe6ee);
+  --console: #ffffff;
+  --console-bord: #d9e0e8;
+  --console-ombre: 0 30px 60px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --bezel: #1f2933;
+  --texte: #1d2a24;
+  --discret: #5d6b64;
+  --carte: #ffffff;
+  --bord: #e3e8f0;
+  --titre: #0f1b2e;
+  --sous-scene: #5d6b78;
+  --kbd-fond: rgba(15, 23, 42, 0.06);
+  --kbd-bord: rgba(15, 23, 42, 0.16);
+  --kbd-texte: #1f2933;
+  --dial-fond: #ffffff;
+  --dial-texte: #3b2a1f;
+  --gbf-fond: #fde97a;
+  --gbf-bord: #f0c419;
+  --gbf-texte: #6b1d10;
+  --multi-fond: #ececec;
+  --multi-texte: #1d2a24;
+  color-scheme: light;
+}
+
+[data-theme='sombre'] {
+  --page: #0e141f;
+  --scene-fond: radial-gradient(1200px 600px at 50% 35%, rgba(34, 197, 94, 0.14), transparent 70%),
+    linear-gradient(180deg, #16233a, #0b111c);
+  --console: #1a2230;
+  --console-bord: rgba(255, 255, 255, 0.07);
+  --console-ombre: 0 40px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --bezel: #05090d;
+  --texte: #dbe4ee;
+  --discret: #93a1b3;
+  --carte: #151d2a;
+  --bord: rgba(255, 255, 255, 0.08);
+  --titre: #f1f5f9;
+  --sous-scene: #8b9bb4;
+  --kbd-fond: rgba(255, 255, 255, 0.08);
+  --kbd-bord: rgba(255, 255, 255, 0.14);
+  --kbd-texte: #dbe6f5;
+  --dial-fond: #0f1621;
+  --dial-texte: #f1e4d8;
+  --gbf-fond: #2b2410;
+  --gbf-bord: #a16207;
+  --gbf-texte: #fcd34d;
+  --multi-fond: #0b1118;
+  --multi-texte: #8dff7a;
+  --rose: #f472b6;
+  --brun: #f0a070;
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--barre-h);
+}
+
+body {
+  background: var(--page);
+  color: var(--texte);
+  font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+}
+
+.sections {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 40px 24px 40px;
+}
+
+/* ---------------------------------------------------------------- barre (identique à SimuOTDR) */
+.barre {
+  position: sticky; top: 0; z-index: 20;
+  height: var(--barre-h);
+  display: flex; align-items: center; gap: 24px;
+  padding: 0 24px;
+  background: rgba(11, 17, 28, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  color: #e6edf7;
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo img { width: 36px; height: 36px; border-radius: 9px; }
+.logo b { display: block; font-size: 19px; }
+.logo span { display: block; font-size: 12px; color: #8b9bb4; white-space: nowrap; }
+.puces { display: flex; gap: 8px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+.puce {
+  display: inline-flex; align-items: baseline; gap: 7px;
+  padding: 6px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 13px; white-space: nowrap;
+}
+.puce i { font-style: normal; color: #8b9bb4; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.puce b { color: #fff; font-weight: 600; }
+.puce:last-child b { color: #8dff7a; }
+.actions { display: flex; gap: 10px; margin-left: auto; }
+.bouton-barre {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 10px;
+  font: 600 13px/1 inherit; color: #e6edf7; text-decoration: none; white-space: nowrap;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+.bouton-barre.plein { background: var(--accent); color: var(--accent-texte); border-color: transparent; }
+.bouton-barre.theme { width: 40px; justify-content: center; font-size: 16px; padding: 7px 0; }
+[data-theme='sombre'] .ic-soleil, :root:not([data-theme='sombre']) .ic-lune { display: none; }
+
+/* ---------------------------------------------------------------- scène et console */
+.scene {
+  padding: 22px 24px 12px;
+  background: var(--scene-fond);
+  overflow: hidden;
+}
+.scene:fullscreen { display: flex; flex-direction: column; justify-content: center; }
+
+.console.applet {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 22px;
+  border: 1px solid var(--console-bord);
+  border-radius: 24px;
+  background: var(--console);
+  box-shadow: var(--console-ombre);
+}
+
+.console .oscillo {
+  border: none;
+  padding: 0;
+  gap: 24px;
+  align-items: center;
+}
+
+.console .ecran-cadre {
+  display: flex;
+  justify-content: center;
+}
+
+.console #ecran {
+  border-radius: 10px;
+  border: 10px solid var(--bezel);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.25);
+  box-sizing: content-box;
+}
+
+.console .commandes { flex-basis: 340px; }
+.console .titre-rotatif { color: var(--titre); font-weight: 700; }
+.console .bas { margin-top: 18px; }
+
+.console .gbf {
+  border-radius: 14px;
+  background: var(--gbf-fond);
+  border-color: var(--gbf-bord);
+}
+.console .graduations, .console .f-texte { color: var(--gbf-texte); }
+.console .f-texte small { color: var(--discret); }
+.console .curseur-v.bleu { color: var(--texte); }
+
+.console .multimetre {
+  border-radius: 14px;
+  background: var(--multi-fond) !important;
+  border: 1px solid var(--console-bord) !important;
+}
+.console .multimetre output { color: var(--multi-texte) !important; }
+[data-theme='sombre'] .console .multimetre output { text-shadow: 0 0 10px rgba(141, 255, 122, 0.5); }
+
+.console .btn { border-radius: 10px; }
+
+/* commutateurs rotatifs */
+.dial-fond { fill: var(--dial-fond); }
+.dial-etiquette { fill: var(--dial-texte); }
+[data-theme='sombre'] .dial-zone { opacity: 0.55; }
+[data-theme='sombre'] .dial-unite { stroke: var(--dial-fond); fill: var(--dial-texte); }
+[data-theme='sombre'] .dial-pointe { fill: #f9a8d4; }
+
+[data-theme='sombre'] .gbf-masque {
+  background: repeating-linear-gradient(-45deg, #2b2410 0 14px, #352c12 14px 28px);
+  color: #fcd34d;
+}
+
+[data-theme='sombre'] .avance fieldset,
+[data-theme='sombre'] .lectures { border-color: var(--bord); background: transparent; color: var(--texte); }
+
+.sous-scene {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  max-width: 1500px; margin: 0 auto;
+  padding-top: 12px; color: var(--sous-scene); font-size: 13px;
+}
+.raccourcis { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.raccourcis kbd {
+  font: 600 11px/1 inherit; color: var(--kbd-texte);
+  padding: 4px 7px; border-radius: 6px;
+  background: var(--kbd-fond); border: 1px solid var(--kbd-bord); border-bottom-width: 2px;
+}
+.defiler {
+  color: var(--kbd-texte); text-decoration: none; font-weight: 600;
+  padding: 7px 14px; border-radius: 999px; border: 1px solid var(--kbd-bord);
+}
+
+/* ---------------------------------------------------------------- sections */
+.titre-section h2 { margin: 0; font-size: 26px; color: var(--titre); }
+.titre-section p { margin: 6px 0 24px; color: var(--discret); }
+.grille { display: grid; gap: 20px; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+.carte {
+  border: 1px solid var(--bord); border-radius: 16px;
+  padding: 20px 22px; background: var(--carte);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+}
+.c-entr { grid-column: span 7; margin: 0; }
+.c-aide { grid-column: span 5; }
+.carte h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 17px; color: var(--titre); }
+.entr-tete h2 { margin: 0; }
+.num {
+  display: inline-grid; place-items: center; flex: none;
+  width: 26px; height: 26px; border-radius: 8px;
+  background: rgba(34, 197, 94, 0.14); color: #15803d; font-size: 13px;
+}
+[data-theme='sombre'] .num { color: #86efac; }
+.c-aide ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--texte); }
+.c-aide li { margin: 7px 0; }
+.consigne { color: var(--discret); }
+.pied { margin-top: 32px; text-align: center; font-size: 12px; color: var(--discret); }
+.pied a { color: inherit; }
+@media (max-width: 1100px) { .carte { grid-column: 1 / -1 !important; } .puces { display: none; } }
+[data-theme='sombre'] .btn:not(.vert) { background: #243044; color: #e6edf7; border-color: rgba(255,255,255,.14); }
+[data-theme='sombre'] .entrainement input, [data-theme='sombre'] .entrainement select { background: #0f1621; color: #e6edf7; border-color: rgba(255,255,255,.16); }
+
+/* lectures des curseurs, sous l'écran */
+.console .lectures { border-radius: 10px; }
+[data-theme='sombre'] #lectureT { color: #38bdf8; }
+[data-theme='sombre'] #lectureU { color: #e879f9; }
+[data-theme='sombre'] .avance legend { color: #86efac; }
+[data-theme='sombre'] .reglage output, [data-theme='sombre'] .petit { color: var(--discret); }
+
+/* entraînement en mode sombre */
+[data-theme='sombre'] .question input,
+[data-theme='sombre'] .question select { border-color: rgba(255, 255, 255, 0.18); }
+[data-theme='sombre'] .question.juste { background: rgba(46, 157, 79, 0.16); }
+[data-theme='sombre'] .question.faux { background: rgba(208, 52, 44, 0.16); }
+[data-theme='sombre'] .question.juste .verdict { color: #86efac; }
+[data-theme='sombre'] .question.faux .verdict { color: #fca5a5; }
+[data-theme='sombre'] .bilan { background: rgba(251, 191, 36, 0.12); color: #fde68a; }
+[data-theme='sombre'] .bilan.bravo { background: rgba(34, 197, 94, 0.14); color: #86efac; }
+[data-theme='sombre'] .corrige { background: #0f1621; border-color: var(--bord); }
+[data-theme='sombre'] .score { color: #86efac; }
+[data-theme='sombre'] .pied a { color: #86efac; }
+[data-theme='sombre'] input:not([type='range']):not([type='checkbox']),
+[data-theme='sombre'] select { background: #0f1621; color: #e6edf7; }
+
+/* petits écrans */
+@media (max-width: 900px) {
+  .console .commandes { flex-basis: auto; }
+}
+
+@media (max-width: 640px) {
+  .barre { padding: 0 12px; gap: 10px; }
+  .logo span, .bouton-barre.lien { display: none; }
+  .scene { padding: 10px 6px 8px; }
+  .console.applet { padding: 12px; border-radius: 16px; }
+  .console #ecran { border-width: 5px; }
+  .sous-scene { display: none; }
+  .sections { padding: 24px 12px 32px; }
 }

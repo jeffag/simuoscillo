@@ -143,7 +143,18 @@ function majTout() {
   $('#montant').disabled = etat.auto;
   $('#ueff').textContent = exercice.actif && !exercice.revele ? '? V' : si(efficace(g), 'V');
   afficherLectures();
+  majPuces();
   ecran.dessiner();
+}
+
+/** Résumé des réglages dans la barre du haut (le GBF reste caché pendant un exercice). */
+function majPuces() {
+  const g = etat.gbf;
+  $('#pSH').textContent = libelleCalibre(SH_LISTE[etat.shIndex], 's');
+  $('#pSV').textContent = libelleCalibre(SV_LISTE[etat.svIndex], 'V');
+  $('#pGBF').textContent =
+    exercice.actif && !exercice.revele ? 'masqué' : `${FORMES.find((f) => f.id === g.forme).label} · ${si(frequence(g), 'Hz')}`;
+  $('#pUeff').textContent = $('#ueff').textContent;
 }
 
 // ---------------------------------------------------------------- RAZ et exercice
@@ -173,18 +184,60 @@ function dimensionner() {
   const cadre = $('#ecranCadre');
   const st = getComputedStyle(cadre);
   const largeur = cadre.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
-  ecran.dimensionner(Math.max(240, largeur));
+  // L'écran (10 × 8 DIV) tient aussi dans la hauteur de la fenêtre : on retire tout ce qui l'entoure
+  // dans la scène (console, GBF, lectures…) et la barre du haut (sauf en plein écran)
+  const scene = $('#scene');
+  const autour = scene.offsetHeight - cadre.offsetHeight;
+  const plein = document.fullscreenElement === scene;
+  const hauteur = innerHeight - (plein ? 0 : $('#barre').offsetHeight) - autour;
+  // Bordure du cadre noir de l'écran (10 px de chaque côté, 5 px sur mobile)
+  const bord = 2 * (parseFloat(getComputedStyle($('#ecran')).borderLeftWidth) || 0);
+  // Commandes empilées sous l'écran (tablette, téléphone) : seule la largeur compte, la page défile
+  const empile = getComputedStyle($('.oscillo')).flexDirection === 'column';
+  const parHauteur = empile ? Infinity : (hauteur - bord) * 1.25;
+  ecran.dimensionner(Math.max(240, Math.min(largeur - bord, parHauteur)));
   ecran.dessiner();
 }
 let attente = false;
-new ResizeObserver(() => {
+function redimensionner() {
   if (attente) return;
   attente = true;
   requestAnimationFrame(() => {
     attente = false;
     dimensionner();
   });
-}).observe($('#ecranCadre'));
+}
+const observateur = new ResizeObserver(redimensionner);
+observateur.observe($('#ecranCadre'));
+observateur.observe($('#scene'));
+addEventListener('resize', redimensionner);
+document.addEventListener('fullscreenchange', () => {
+  $('#pleinEcran').textContent = document.fullscreenElement ? '✕ Quitter le plein écran' : '⛶ Plein écran';
+  redimensionner();
+});
+
+// ---------------------------------------------------------------- barre du haut
+$('#pleinEcran').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else $('#scene').requestFullscreen?.().catch(() => {});
+});
+
+$('#theme').addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'sombre' ? 'clair' : 'sombre';
+  document.documentElement.dataset.theme = t;
+  try {
+    localStorage.setItem('theme', t);
+  } catch {
+    /* stockage indisponible : le choix vaut pour cette page seulement */
+  }
+  ecran.dessiner();
+});
+// Pas de choix mémorisé : on suit le réglage clair/sombre de l'appareil s'il change
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  if (localStorage.getItem('theme')) return;
+  document.documentElement.dataset.theme = e.matches ? 'sombre' : 'clair';
+  ecran.dessiner();
+});
 
 // ---------------------------------------------------------------- PWA
 let invite = null;
